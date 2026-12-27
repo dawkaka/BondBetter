@@ -22,6 +22,7 @@ export interface DailyAnswer {
 export interface Partner { name: string, email: string, image: string }
 export interface Stats {
     currentStreak: number;
+    highestStreak: number;
     responses: number;
     answered: number;
     partner: Partner | null,

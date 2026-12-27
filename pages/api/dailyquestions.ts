@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next"
 import { getServerSession } from "next-auth"
 import prisma from "../../lib/prismadb"
-import { getCurrentDateAndTime, isMoreThan24Hours, nextQuestionsTime, parseDailyAnswers } from "../../lib/uitls"
+import { getCurrentDateAndTime, isMoreThan24Hours, nextQuestionsTime, nextStreak, parseDailyAnswers } from "../../lib/uitls"
 import { authOptions } from "./auth/[...nextauth]"
 
 
@@ -22,7 +22,7 @@ export default async function dailyQuestoinsHandler(req: NextApiRequest, res: Ne
                     let t = user.sendRequest ? { t: user.sendRequest, m: "Sent" } : user.recievedRequest ? { t: user.recievedRequest, m: "Received" } : undefined
                     let partner
                     if (t) {
-                        partner = await prisma.user.findUnique({ where: { email: t.t } })
+                        partner = await prisma.user.findUnique({ where: { email: t.t }, select: { name: true, email: true, image: true } })
                     }
                     return res.json({ type: t?.m || "None", partner })
                 }
@@ -78,7 +78,7 @@ export default async function dailyQuestoinsHandler(req: NextApiRequest, res: Ne
             try {
                 const user = await prisma.user.findUnique({
                     where: { email: session.user.email! },
-                    select: { id: true, coupleID: true, partnerID: true, nextQuestionsTime: true }
+                    select: { id: true, coupleID: true, partnerID: true, nextQuestionsTime: true, currentStreak: true, highestStreak: true }
                 })
                 if (!user) {
                     return res.status(404).json({ message: "Something went wrong" })
@@ -107,10 +107,18 @@ export default async function dailyQuestoinsHandler(req: NextApiRequest, res: Ne
                     return res.status(400).json({ type: "answerErrors", errors: errs })
                 }
 
-                //currentStreak implementation is not correct.
+                const streak = nextStreak(user.currentStreak, user.nextQuestionsTime, now)
                 const r = await prisma.$transaction([
                     prisma.coupleAnswer.createMany({ data: answers }),
-                    prisma.user.update({ where: { id: user.id }, data: { nextQuestionsTime: sTime, timeOfLastAnswered: now, currentStreak: { increment: 1 } } })
+                    prisma.user.update({
+                        where: { id: user.id },
+                        data: {
+                            nextQuestionsTime: sTime,
+                            timeOfLastAnswered: now,
+                            currentStreak: streak,
+                            highestStreak: Math.max(user.highestStreak, streak),
+                        }
+                    })
                 ])
                 return res.json(r)
             } catch (error) {

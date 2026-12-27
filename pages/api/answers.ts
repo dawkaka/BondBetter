@@ -13,7 +13,8 @@ export default async function requestHandler(req: NextApiRequest, res: NextApiRe
     }
     switch (method) {
         case "GET":
-            const skip = parseInt(query.page as string)
+            const page = parseInt(query.page as string, 10)
+            const skip = Number.isFinite(page) && page > 0 ? page : 0
             const user = await prisma.user.findUnique({ where: { email: session.user.email! }, select: { coupleID: true, id: true } })
             if (user === null) {
                 return res.status(404).json({ message: "Something went wrong" })
