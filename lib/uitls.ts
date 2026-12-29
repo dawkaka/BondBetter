@@ -54,8 +54,8 @@ export function validateQuestions(questions: CreateQuestion[]): QuestionsErrors 
 }
 
 export function isValidQuestion(q: CreateQuestion) {
-    if (q.question.trim().length === 0 || q.question.length > 280 || q.deleted) false
-    if (q.options.length < 2 && !q.hasInput) false
+    if (q.question.trim().length === 0 || q.question.length > 280 || q.deleted) return false
+    if (q.options.length < 2 && !q.hasInput) return false
     const flOp = q.options.filter(op => op.length > 0 && op.length <= 100)
     if (flOp.length < 2 && !q.hasInput) {
         return false
@@ -151,6 +151,25 @@ export function yesterday(): Date {
         date = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
     }
     return new Date(Date.UTC(year, month, date - 1, hour, minute));
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+// A streak continues when the user answers during the 24-hour window that
+// opens at their previous nextQuestionsTime. Answering any later means a day
+// was missed, so the streak starts again at 1.
+export function nextStreak(currentStreak: number, previousNextQuestionsTime: Date | null, now: Date): number {
+    if (!previousNextQuestionsTime) return 1
+    const missedADay = now.getTime() >= previousNextQuestionsTime.getTime() + DAY_MS
+    return missedADay ? 1 : currentStreak + 1
+}
+
+// The streak to show right now: 0 once the user has let a whole day pass
+// without answering, even though the stored value is only reset on their
+// next answer.
+export function visibleStreak(currentStreak: number, nextQuestionsTime: Date | null, now: Date): number {
+    if (!nextQuestionsTime) return 0
+    return now.getTime() >= nextQuestionsTime.getTime() + DAY_MS ? 0 : currentStreak
 }
 
 export function isMoreThan24Hours(date1: Date, date2: Date): boolean {

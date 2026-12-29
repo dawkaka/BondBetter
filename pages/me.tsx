@@ -71,6 +71,7 @@ export default function MePage() {
             {
               data ? <>
                 <ProfileStat count={data.currentStreak} label={"Current streak"} bg="bg-green-500" fg="bg-green-100" />
+                <ProfileStat count={data.highestStreak} label={"Best streak"} bg="bg-pink-500" fg="bg-pink-100" />
                 <ProfileStat count={data.answered} label={"Q. answered"} bg="bg-purple-500" fg="bg-purple-100" />
                 <ProfileStat count={data.responses} label={"Q. responses"} bg="bg-amber-500" fg="bg-amber-100" />
               </> : null

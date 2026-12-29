@@ -1,11 +1,11 @@
 {
   "private": true,
   "description": "Know your partner",
-  "homepage": "https://next-auth-example.vercel.app",
   "scripts": {
     "dev": "next",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "postinstall": "prisma generate"
   },
   "author": "Dawkaka <yousiph77@gmail.com>",
   "dependencies": {
@@ -15,8 +15,8 @@
     "axios": "^1.3.2",
     "gsap": "^3.11.4",
     "jotai": "^2.0.1",
-    "next": "latest",
-    "next-auth": "latest",
+    "next": "13.1.6",
+    "next-auth": "4.19.2",
     "nodemailer": "^6",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
